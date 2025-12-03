@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MODO - Mentor de Micro-Objetivos | UPC</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Configuración de Tailwind con colores UPC -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            upc: {
+              red: '#C6002B',
+              'red-dark': '#A30024',
+              'red-light': '#E8003A',
+              gray: '#2D2D2D',
+              'gray-light': '#4A4A4A',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    .chat-scroll::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+    
+    .typing-dot { animation: bounce 1.4s ease-in-out infinite; }
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+    
+    .message-enter { animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  
+  <div class="min-h-screen flex flex-col">
+    
+    <!-- Header UPC -->
+    <header class="bg-upc-red shadow-lg">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md">
+            <span class="text-xl">🎯</span>
+          </div>
+          <div>
+            <h1 class="text-white font-bold text-lg tracking-tight">MODO</h1>
+            <p class="text-white/80 text-xs">Mentor de Micro-Objetivos</p>
+          </div>
+        </div>
+        
+        <button id="newChatBtn" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border border-white/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span class="hidden sm:inline">Nueva conversación</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto flex flex-col bg-white shadow-xl my-0 sm:my-6 sm:rounded-2xl overflow-hidden border-0 sm:border border-gray-200">
+      
+      <!-- Mensajes -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto chat-scroll p-4 sm:p-6 space-y-4">
+        
+        <!-- Mensaje de bienvenida -->
+        <div id="welcomeMessage" class="flex flex-col items-center justify-center h-full text-center py-12">
+          <div class="w-20 h-20 bg-gradient-to-br from-upc-red to-upc-red-dark rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+            <span class="text-4xl">👋</span>
+          </div>
+          <h2 class="text-2xl font-bold text-upc-gray mb-2">¡Hola! Soy MODO</h2>
+          <p class="text-gray-500 max-w-md leading-relaxed">
+            Tu mentor de micro-objetivos. Cuéntame, ¿en qué proyecto estás trabajando o qué te tiene agobiado hoy?
+          </p>
+          
+          <!-- Sugerencias rápidas -->
+          <div class="mt-8 flex flex-wrap justify-center gap-2">
+            <button onclick="sendSuggestion('Tengo que entregar mi tesis y no sé por dónde empezar')" 
+                    class="bg-gray-100 hover:bg-upc-red hover:text-white text-gray-600 px-4 py-2 rounded-full text-sm transition-all duration-200">
+              📝 Ayuda con mi tesis
+            </button>
+            <button onclick="sendSuggestion('Tengo parciales esta semana y me siento muy estresado')"
+                    class="bg-gray-100 hover:bg-upc-red hover:text-white text-gray-600 px-4 py-2 rounded-full text-sm transition-all duration-200">
+              📚 Organizar parciales
+            </button>
+            <button onclick="sendSuggestion('Quiero armar mi portafolio profesional pero no sé cómo empezar')"
+                    class="bg-gray-100 hover:bg-upc-red hover:text-white text-gray-600 px-4 py-2 rounded-full text-sm transition-all duration-200">
+              💼 Crear portafolio
+            </button>
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- Input Area -->
+      <div class="border-t border-gray-200 bg-gray-50 p-4">
+        <form id="chatForm" class="flex gap-3 items-end">
+          <div class="flex-1 relative">
+            <textarea 
+              id="messageInput" 
+              placeholder="Escribe tu mensaje aquí..."
+              rows="1"
+              class="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-upc-red focus:border-transparent text-gray-700 placeholder-gray-400 text-sm sm:text-base max-h-32 shadow-sm"
+            ></textarea>
+          </div>
+          <button type="submit" id="sendBtn" disabled
+            class="w-12 h-12 bg-upc-red hover:bg-upc-red-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-xl flex items-center justify-center transition-all duration-200 shadow-md hover:shadow-lg disabled:shadow-none flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+          </button>
+        </form>
+        <p class="text-center text-xs text-gray-400 mt-3">
+          MODO es un asistente de IA. Verifica la información importante.
+        </p>
+      </div>
+      
+    </main>
+
+    <!-- Footer UPC -->
+    <footer class="bg-upc-gray text-white/60 text-xs text-center py-3">
+      <p>Club de Aptitud UPC 2025</p>
+    </footer>
+    
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
